@@ -1,6 +1,6 @@
 ---
 name: deep-review
-description: Deep review-and-fix loop for the current diff. Runs 3 fresh iterations; each one finds candidates with 10 independent finder subagents (plus one that checks the previous fix from iteration 2 on), merges them, verifies every candidate not already refuted (CONFIRMED or REFUTED), and hands the confirmed findings to a fixer subagent that applies them to the working tree. No options, no findings cap.
+description: Deep review-and-fix loop for the current diff. Runs 3 fresh iterations; each one finds candidates with 10 independent finder subagents (plus one that checks the previous fix from iteration 2 on), merges them, verifies every candidate not already refuted (CONFIRMED or REFUTED), and hands the confirmed findings to a fixer subagent that applies them to the working tree. After the loop, one more subagent judges whether the change makes sense as a product decision (value, lost behavior, completeness); its verdict is part of the final report. No options, no findings cap.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,8 @@ disable-model-invocation: true
 
 Review the current diff and fix what it finds, in **3 iterations**. Each iteration
 is a full, fresh review of the diff as it is at that moment (including the fixes
-from earlier iterations), followed by a fix pass.
+from earlier iterations), followed by a fix pass. Then one business judge looks
+at the final diff and says whether the change is worth having.
 
 You are the **orchestrator**. You spawn the subagents, run the helper script and
 report progress. You do not review or fix code yourself.
@@ -56,6 +57,9 @@ For N = 1, 2, 3:
    skipped. Append the same line to `RUN/progress.md`.
 6. If this iteration confirmed **no** findings, stop the loop: nothing was changed,
    so another iteration would review the same code.
+
+After the loop, run the **business judgement** (below) unless the diff was empty
+in iteration 1.
 
 Every iteration is **fresh**: finders and verifiers never see findings or
 verdicts from earlier iterations. The one exception is the previous-fix finder,
@@ -155,6 +159,26 @@ If `confirmed=0`, skip this phase.
 
 ---
 
+## Business judgement
+
+The loop asks whether the code is right. This step asks whether the change
+itself is: what it is for, what value it adds, what it takes away, and whether
+it is complete. It runs once, after the last iteration, on the final code. It
+reports only: nothing it says is fixed.
+
+1. Run `DR intent RUN`. It writes `RUN/business/diff.patch` (the diff with all
+   fixes applied) and `RUN/business/intent.md` (branch name and commit
+   messages).
+2. Spawn one business judge subagent:
+
+   > Read `SKILL_DIR/references/business.md` and follow it. Repository root:
+   > `<root>`. Diff: `RUN/business/diff.patch`. Intent:
+   > `RUN/business/intent.md`. Write your judgement to `RUN/business.md`.
+
+3. If `RUN/business.md` is missing, spawn the judge once more.
+
+---
+
 ## Final report
 
 After the last iteration (or when the loop stopped early), run `DR report RUN`.
@@ -162,7 +186,10 @@ It prints every confirmed finding with its iteration and outcome, grouped by the
 label the verifier gave it (`important`, `minor`, `no-runtime`). Then report:
 
 1. One line per iteration, from `RUN/progress.md`.
-2. All confirmed findings across iterations, grouped by label in this order:
+2. **Business judgement**: read `RUN/business.md` and give it in full, under
+   that heading, keeping its verdict line first. If the diff was empty, leave
+   this section out.
+3. All confirmed findings across iterations, grouped by label in this order:
    **Important**, **Minor**, **No runtime effect**. Leave out empty groups.
    Within a group, put the most severe first. Number the findings straight
    through all groups. Use this format:
@@ -189,6 +216,6 @@ label the verifier gave it (`important`, `minor`, `no-runtime`). Then report:
 
    For a skipped finding, write `skipped:` and the fixer's reason instead of
    `fixed`. With no confirmed findings at all, write `No findings.`
-3. Why the loop stopped: 3 iterations done, an iteration confirmed nothing, or the
+4. Why the loop stopped: 3 iterations done, an iteration confirmed nothing, or the
    diff was empty.
-4. A reminder that the fixes are uncommitted changes in the working tree.
+5. A reminder that the fixes are uncommitted changes in the working tree.

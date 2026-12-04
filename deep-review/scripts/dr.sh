@@ -7,6 +7,7 @@
 #   dr.sh verdicts <RUN> <N>   collect verdicts -> iter<N>/confirmed.md, iter<N>/refuted.md
 #   dr.sh fixes    <RUN> <N>   collect fixer results -> iter<N>/skipped.md
 #   dr.sh report   <RUN>       print every confirmed finding with its outcome
+#   dr.sh intent   <RUN>       write business/diff.patch (final diff) and business/intent.md
 #
 # <RUN> is the run folder (forward slashes on Windows, e.g. C:/Users/.../run).
 # Never stages, commits or changes the working tree.
@@ -48,6 +49,14 @@ append_untracked() {
   done
 }
 
+# Write the diff from $from (committed, uncommitted and untracked changes) to file $1.
+write_diff() {
+  {
+    g diff --no-color "$from"
+    git ls-files --others --exclude-standard -z | append_untracked
+  } > "$1"
+}
+
 case "$cmd" in
 diff)
   need_n
@@ -69,13 +78,35 @@ diff)
     fi
     echo "$base $from" > "$RUN/base.txt"
   fi
-  {
-    g diff --no-color "$from"
-    git ls-files --others --exclude-standard -z | append_untracked
-  } > "$I/diff.patch"
+  write_diff "$I/diff.patch"
   files=$(grep -c '^diff --git' "$I/diff.patch")
   lines=$(wc -l < "$I/diff.patch" | tr -d ' ')
   if [ "$files" -eq 0 ]; then echo "EMPTY base=$base"; else echo "base=$base from=${from:0:10} files=$files lines=$lines"; fi
+  ;;
+
+intent)
+  # The final diff (after all fixes) plus what the author said the change is for.
+  [ -f "$RUN/base.txt" ] || { echo "ERROR: run diff first" >&2; exit 1; }
+  read -r base from < "$RUN/base.txt"
+  B="$RUN/business"; mkdir -p "$B"
+  write_diff "$B/diff.patch"
+  {
+    echo "# Intent sources"
+    echo
+    echo "Branch: $(git rev-parse --abbrev-ref HEAD)"
+    echo "Base: $base"
+    echo
+    echo "## Commits on the branch (oldest first)"
+    echo
+    if [ -n "$(git rev-list "$from..HEAD")" ]; then
+      git log --reverse --no-color --format='### %s%n%n%b' "$from..HEAD"
+    else
+      echo "None: the change is uncommitted only."
+    fi
+  } > "$B/intent.md"
+  files=$(grep -c '^diff --git' "$B/diff.patch")
+  commits=$(git rev-list --count "$from..HEAD")
+  if [ "$files" -eq 0 ]; then echo "EMPTY"; else echo "files=$files commits=$commits"; fi
   ;;
 
 snapshot)
