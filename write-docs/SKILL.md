@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Use when writing or updating documentation for car-tracker — README, docs pages, feature or API docs, setup guides, or when code changes need matching doc changes.
+description: Use when writing or updating documentation — README, docs pages, feature or API docs, setup guides, or when code changes need matching doc changes.
 ---
 
 # Writing documentation
@@ -14,7 +14,7 @@ description: Use when writing or updating documentation for car-tracker — READ
 * Avoid changing unrelated docs unless needed - don't rephrase the same content - it creates noise when reviewing diff
 * Prefer structured content over long paragraphs. Use headings, lists, tables, and diagrams to convey information clearly.
 * Use rather simple and technical language. Avoid complex sentences, difficult vocabulary and jargon.
-* Use English - except the [user guide](../../../docs/5-user-guide/README.md), which is in Czech for the mechanic
+* Use English, unless the project's instructions name another language for some docs
 
 ## Where docs live
 
@@ -27,5 +27,5 @@ description: Use when writing or updating documentation for car-tracker — READ
 * One file per topic
 * File should be of reasonable length. If too long, split it into multiple files
 * Content should reference other docs files when appropriate, rather than repeating information
-* Use hieararchical structure (1.2.3.4) for files and in the root one maintain TOC. Reorganize files if needed. 
+* Use hierarchical structure (1.2.3.4) for files and in the root one maintain TOC. Reorganize files if needed. 
 
