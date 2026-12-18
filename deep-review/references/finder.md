@@ -42,10 +42,11 @@ summary: one-sentence statement of the problem
 failure_scenario: concrete inputs/state → wrong output/crash
 ```
 
-Keep each field on one line. For a cleanup, altitude or conventions
+Keep each field on one line. For a cleanup, altitude, conventions or test
 candidate, `failure_scenario` states the concrete cost instead of a crash:
 what is duplicated (and the existing helper), what work is wasted, what is
-harder to maintain, or which CLAUDE.md rule is broken (path and quoted rule).
+harder to maintain, which CLAUDE.md rule is broken (path and quoted rule), or
+which realistic regression a missing or weak test would let through.
 
 If you have no candidates, write the single line `NONE`. Always write the
 file.

@@ -159,11 +159,13 @@ If `confirmed=0`, skip this phase.
 
 After the last iteration (or when the loop stopped early), run `DR report RUN`.
 It prints every confirmed finding with its iteration and outcome, grouped by the
-label the verifier gave it (`important`, `minor`, `no-runtime`). Then report:
+label the verifier gave it (`important`, `minor`, `tests`, `no-runtime`). Then
+report:
 
 1. One line per iteration, from `RUN/progress.md`.
 2. All confirmed findings across iterations, grouped by label in this order:
-   **Important**, **Minor**, **No runtime effect**. Leave out empty groups.
+   **Important**, **Minor**, **Tests**, **No runtime effect**. Leave out empty
+   groups.
    Within a group, put the most severe first. Number the findings straight
    through all groups. Use this format:
 
@@ -182,9 +184,13 @@ label the verifier gave it (`important`, `minor`, `no-runtime`). Then report:
 
    2. …
 
-   No runtime effect (<count>)
+   Tests (<count>)
 
    3. …
+
+   No runtime effect (<count>)
+
+   4. …
    ```
 
    For a skipped finding, write `skipped:` and the fixer's reason instead of

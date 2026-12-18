@@ -17,7 +17,9 @@ For each candidate, give exactly one verdict:
   output or crash, and the Proportionality rule does not rule it out. Quote
   the line. For a cleanup, altitude or conventions candidate: the cost is
   real. Quote the duplicated code and the existing helper, the wasted work,
-  or the CLAUDE.md rule and the line that breaks it.
+  or the CLAUDE.md rule and the line that breaks it. For a test candidate:
+  name the realistic regression that would get through, or quote the test
+  line that is wrong.
 - **REFUTED**: anything else: factually wrong (the code doesn't say that),
   guarded elsewhere, provably impossible (type/constant/invariant), already
   handled in this diff, pure style with no observable effect, no concrete
@@ -34,7 +36,12 @@ Give every CONFIRMED candidate one label: how much the finding matters.
   and so hides a real bug.
 - `minor`: changes code or config that runs, but is not a serious bug:
   reuse, simplification, efficiency or altitude cleanups, CLAUDE.md rules in
-  code, config/build/CI files, test code, rare edge cases with little harm.
+  code, config/build/CI files, rare edge cases with little harm.
+- `tests`: the finding is about tests, not about the code they test: changed
+  or new behavior with no test, a test that is wrong, flaky, or asserts
+  nothing useful (checks only what it mocks, only "does not throw"), a deleted
+  test that covered a real case, duplicated or misleading test code. A test
+  that hides a real bug in the code under test is `important` instead.
 - `no-runtime`: nothing that runs changes: docs, user guide, README, code
   comments and docstrings, changelog, formatting- or whitespace-only changes.
 

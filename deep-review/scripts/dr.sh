@@ -125,7 +125,7 @@ verdicts)
     }
     /^VERDICT[ \t]*\|/ {
       parse_label($0); vid = F_ID; v = toupper(F_ST)
-      ok = (v == "REFUTED" || (v == "CONFIRMED" && (F_LBL == "important" || F_LBL == "minor" || F_LBL == "no-runtime")))
+      ok = (v == "REFUTED" || (v == "CONFIRMED" && (F_LBL == "important" || F_LBL == "minor" || F_LBL == "tests" || F_LBL == "no-runtime")))
       if (valid[vid] && !ok) next          # keep a valid verdict over a later invalid one
       if (valid[vid]) dup = dup " " vid    # a retry replacing an invalid verdict is not a duplicate
       verdict[vid] = v; label[vid] = F_LBL; reason[vid] = F_TXT; valid[vid] = ok
@@ -136,14 +136,14 @@ verdicts)
         id = order[i]; b = block[id]; sub(/\n+$/, "\n", b)
         if (!(id in verdict)) { missing = missing " " id; continue }
         lb = label[id]
-        if (verdict[id] == "CONFIRMED" && (lb == "important" || lb == "minor" || lb == "no-runtime")) {
+        if (verdict[id] == "CONFIRMED" && (lb == "important" || lb == "minor" || lb == "tests" || lb == "no-runtime")) {
           nc++; per[lb]++; printf "%slabel: %s\nverdict: %s\n\n", b, lb, reason[id] > out_c
         }
         else if (verdict[id] == "REFUTED") { nr++; printf "%siteration: %s\nreason: %s\n\n", b, iter, reason[id] > out_r }
         else invalid = invalid " " id   # unknown verdict, or CONFIRMED without a valid label
       }
       for (vid in verdict) if (!(vid in block)) unknown = unknown " " vid
-      printf "confirmed=%d (important=%d minor=%d no-runtime=%d) refuted=%d\n", nc, per["important"], per["minor"], per["no-runtime"], nr
+      printf "confirmed=%d (important=%d minor=%d tests=%d no-runtime=%d) refuted=%d\n", nc, per["important"], per["minor"], per["tests"], per["no-runtime"], nr
       bad = 0
       if (missing != "") { print "MISSING:" missing; bad = 1 }
       if (invalid != "") { print "INVALID:" invalid; bad = 1 }
@@ -186,9 +186,9 @@ fixes)
   ;;
 
 report)
-  # Every confirmed finding, grouped by label (important, minor, no-runtime), iterations in order.
+  # Every confirmed finding, grouped by label (important, minor, tests, no-runtime), iterations in order.
   total=0
-  for want in important minor no-runtime; do
+  for want in important minor tests no-runtime; do
     out=$(
       for it in "$RUN"/iter[0-9]; do   # iterations 1..3, in order
         [ -s "$it/confirmed.md" ] || continue
